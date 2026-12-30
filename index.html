@@ -73,9 +73,9 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
   <div class="card">
    <div class="tag">PLA DE GENER 2027</div>
    <h2>Un programa complet, setmana a setmana</h2>
-   <p class="muted">Comencem el divendres 8 de gener. Cinc sessions setmanals, amb força, mobilitat i progressió.</p>
+   <p class="muted">Comencem el divendres 8 de gener. Cinc sessions setmanals de 20–25 minuts, combinant força, moviments dinàmics i mobilitat. Alternarem exercicis combinats i treball específic per estimular bé cada grup muscular.</p>
    <div class="stats">
-    <div class="stat"><strong>20'</strong><span class="small">Durada orientativa</span></div>
+    <div class="stat"><strong>20–25'</strong><span class="small">Durada orientativa</span></div>
     <div class="stat"><strong>5</strong><span class="small">Exercicis</span></div>
     <div class="stat"><strong>3–5 kg</strong><span class="small">Material</span></div>
    </div>
@@ -156,10 +156,10 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
 <script>
 const plans={
  full:{name:"Cos sencer",items:[
- {name:"Esquat goblet",sets:3,reps:12,rest:40,muscle:"Cames i glutis",desc:"Peus una mica més oberts que els malucs. Porta els malucs enrere, baixa fins on mantinguis el tronc estable i puja empenyent el terra.",setup:"Una manuella de 5 kg vertical davant del pit, subjectada amb totes dues mans."},
+ {name:"Esquat + press per sobre del cap",sets:3,reps:10,rest:40,muscle:"Cames, glutis i espatlles",desc:"Baixa en esquat amb control. En pujar, aprofita el moviment per empènyer les manuelles per sobre del cap. Mantén l'abdomen actiu i evita arquejar la zona lumbar. Fes els dos moviments seguits, sense accelerar.",setup:"Dues manuelles de 3 kg, una a cada mà, a l'alçada de les espatlles. Si el pes o el gest no són còmodes, fes l'esquat i el press per separat."},
  {name:"Press de pit a terra",sets:3,reps:10,rest:40,muscle:"Pit i tríceps",desc:"Estirat boca amunt, empeny les manuelles cap al sostre. Baixa fins que els braços toquin suaument el terra, sense rebotar.",setup:"Una manuella de 3 o 5 kg a cada mà. Canells rectes i colzes a uns 45 graus del tronc."},
  {name:"Rem amb suport",sets:3,reps:10,rest:30,muscle:"Esquena",desc:"Amb una mà recolzada en una cadira estable, porta el colze cap al maluc. Completa les repeticions per cada costat.",setup:"Una manuella de 5 kg si controles el moviment. Tronc estable i esquena neutra."},
- {name:"Press d'espatlles",sets:2,reps:10,rest:30,muscle:"Espatlles i tríceps",desc:"Des de l'alçada de les espatlles, empeny les manuelles amunt sense arquejar l'esquena. Baixa controladament.",setup:"Dues manuelles de 3 kg. Pots fer-ho assegut per estabilitzar el tronc."},
+ {name:"Gambada enrere + curl de bíceps",sets:2,reps:8,rest:35,muscle:"Cames, glutis i bíceps",desc:"Amb una mà a la cadira per tenir estabilitat, fes una gambada curta enrere. En tornar al centre, flexiona els colzes i fes el curl. Alterna les cames i mantén el moviment controlat. Si l'equilibri costa, fes primer les gambades i després els curls per separat.",setup:"Dues manuelles de 3 kg. Pots començar sense pes a la gambada i afegir el curl quan tornis a estar dret. Cadira estable al costat."},
  {name:"Pont de glutis",sets:3,reps:12,rest:30,muscle:"Glutis",desc:"Estirat boca amunt i amb els genolls flexionats, eleva la pelvis apretant els glutis. Baixa lentament.",setup:"Sense pes inicialment. No arquegis la zona lumbar al punt més alt."}
  ]},
  push:{name:"Pit, espatlles i tríceps",items:[
@@ -170,7 +170,7 @@ const plans={
  {name:"Extensió de tríceps estirat",sets:3,reps:10,rest:30,muscle:"Tríceps",desc:"Amb els braços apuntant al sostre, flexiona els colzes portant les manuelles cap als costats del cap. Estén-los sense moure els braços.",setup:"Dues manuelles de 3 kg. Mantén els colzes orientats cap amunt."}
  ]},
  legs:{name:"Cames i glutis",items:[
- {name:"Esquat goblet",sets:3,reps:12,rest:40,muscle:"Quàdriceps i glutis",desc:"Baixa amb control portant els malucs enrere i mantenint els peus ben recolzats. Puja sense rebotar.",setup:"Una manuella de 5 kg davant del pit."},
+ {name:"Esquat + curl de bíceps",sets:3,reps:10,rest:40,muscle:"Cames, glutis i bíceps",desc:"Fes un esquat controlat amb els braços estirats. Quan tornis a estar dret, flexiona els colzes i fes un curl. Enllaça els dos moviments amb fluïdesa, sense balancejar el tronc ni precipitar-te.",setup:"Dues manuelles de 3 kg, braços al costat del cos. Si el combo et fa perdre la tècnica, separa l'esquat i el curl."},
  {name:"Gambada enrere",sets:2,reps:8,rest:35,muscle:"Cames i glutis",desc:"Fes un pas enrere, flexiona les dues cames fins al recorregut còmode i torna al centre. Alterna.",setup:"Primer sense pes. Agafa't a un suport si cal. Si molesta, omet-la."},
  {name:"Pont de glutis",sets:3,reps:15,rest:30,muscle:"Glutis",desc:"Eleva la pelvis apretant els glutis, fes una pausa breu a dalt i baixa lentament.",setup:"Sense pes inicialment. No compensis arquejant la zona lumbar."},
  {name:"Pes mort romanès curt",sets:2,reps:10,rest:35,muscle:"Glutis i isquiotibials",desc:"Genolls una mica flexionats, porta els malucs enrere i baixa les manuelles només fins on mantinguis l'esquena neutra.",setup:"Dues manuelles de 3 kg. Si notes molèstia lumbar, substitueix-lo per pont de glutis."},
