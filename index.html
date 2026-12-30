@@ -1,0 +1,197 @@
+
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101b2b">
+<title>EL MEU GYM</title>
+<style>
+:root{--bg:#101b2b;--panel:#1b2a3d;--lime:#c5f36b;--white:#f4f6f8;--muted:#a5b1bf;--line:#344358}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+header{padding:24px 20px 14px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:21px;font-weight:900;letter-spacing:1.5px}
+.logo span{color:var(--lime)}
+.small{font-size:12px;color:var(--muted)}
+main{max-width:650px;margin:auto;padding:8px 18px 40px}
+h1{font-size:27px;margin:12px 0 6px}
+h2{font-size:19px;margin:0 0 14px}
+p{line-height:1.5}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;margin:15px 0}
+.tag{color:var(--lime);font-size:12px;font-weight:bold;letter-spacing:1px}
+.muted{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#24354a;border-radius:12px;padding:12px;text-align:center}
+.stat strong{display:block;font-size:21px;margin-bottom:5px}
+button{border:0;border-radius:12px;padding:14px 18px;font-size:15px;font-weight:bold;cursor:pointer}
+.primary{background:var(--lime);color:#152130;width:100%;margin-top:12px}
+.secondary{background:#304258;color:white}
+.exercise{padding:15px 0;border-bottom:1px solid var(--line)}
+.exercise:last-child{border:0}
+.exercise h3{margin:0 0 7px;font-size:16px}
+.exercise p{font-size:13px;color:var(--muted);margin:5px 0}
+.exercise input{accent-color:var(--lime);width:19px;height:19px}
+.exercise-top{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.pill{background:#304258;border-radius:20px;padding:5px 9px;font-size:11px;color:var(--lime)}
+nav{display:flex;gap:8px;margin:16px 0}
+nav button{flex:1;background:#24354a;color:var(--muted);padding:12px 5px;font-size:13px}
+nav button.active{background:var(--lime);color:#152130}
+.hidden{display:none!important}
+.timer{text-align:center;padding:20px}
+.timer strong{font-size:48px;display:block;margin:10px}
+.progress{height:8px;background:#344358;border-radius:8px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:var(--lime);width:0%;transition:.2s}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">EL MEU <span>GYM</span></div>
+ <div class="small">EL TEU ESPAI. EL TEU PROGRÉS.</div>
+</header>
+<main>
+ <section id="home">
+  <div class="tag">AVUI ÉS UN BON DIA PER ENTRENAR</div>
+  <h1>Bon dia, Edu! 💪</h1>
+  <p class="muted">Cada entrenament suma. Avui avancem una mica més.</p>
+  <div class="card">
+   <div class="tag">ENTRENAMENT D'AVUI · SESSIÓ DE PROVA</div>
+   <h2>Força i activació general</h2>
+   <p class="muted">Una sessió inicial per activar el cos i treballar diferents grups musculars.</p>
+   <div class="stats">
+    <div class="stat"><strong>20'</strong><span class="small">Durada</span></div>
+    <div class="stat"><strong>5</strong><span class="small">Exercicis</span></div>
+    <div class="stat"><strong>3–5 kg</strong><span class="small">Material</span></div>
+   </div>
+   <button class="primary" onclick="startWorkout()">COMENÇAR ENTRENAMENT →</button>
+  </div>
+  <div class="card">
+   <h2>El teu compromís</h2>
+   <div class="stats">
+    <div class="stat"><strong id="sessions">0</strong><span class="small">Sessions</span></div>
+    <div class="stat"><strong id="minutes">0</strong><span class="small">Minuts</span></div>
+    <div class="stat"><strong id="streak">0</strong><span class="small">Dies seguits</span></div>
+   </div>
+  </div>
+  <div class="card">
+   <div class="tag">CONSELL DEL TEU ENTRENADOR</div>
+   <p>No busquem fer-ho perfecte. Busquem constància, bona tècnica i progressar al nostre ritme.</p>
+  </div>
+ </section>
+
+ <section id="training" class="hidden">
+  <button class="secondary" onclick="goHome()">← Tornar a l'inici</button>
+  <div class="tag" style="margin-top:20px">ENTRENAMENT EN CURS</div>
+  <h1>Força i activació</h1>
+  <p class="muted" id="counter">0 de 5 exercicis completats</p>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="card">
+   <div id="exerciseList"></div>
+  </div>
+  <div class="card timer">
+   <div class="tag">TEMPS DE DESCANS</div>
+   <strong id="clock">00:45</strong>
+   <button class="primary" onclick="startTimer()">INICIAR DESCANS</button>
+   <button class="secondary" onclick="resetTimer()" style="margin-top:8px">Reiniciar</button>
+  </div>
+  <button class="primary" onclick="finishWorkout()">ACABAR ENTRENAMENT ✓</button>
+ </section>
+
+ <section id="done" class="hidden">
+  <div class="card" style="text-align:center;padding:35px 20px">
+   <div style="font-size:48px">🏆</div>
+   <div class="tag">OBJECTIU ACONSEGUIT</div>
+   <h1>Molt bona feina, Edu!</h1>
+   <p>Has dedicat temps a cuidar-te. Això també és progrés.</p>
+   <button class="primary" onclick="goHome()">TORNAR A L'INICI</button>
+  </div>
+ </section>
+
+ <nav>
+  <button class="active" id="navHome" onclick="goHome()">Inici</button>
+  <button id="navTraining" onclick="startWorkout()">Entrenament</button>
+ </nav>
+</main>
+<footer>EL MEU GYM · Constància, força i benestar.</footer>
+
+<script>
+const exercises=[
+ {name:"Esquat a cadira",sets:"3 sèries · 12 repeticions",rest:45,desc:"Seu i aixeca't de la cadira amb control. Mantén els peus ben recolzats i el tronc estable.",muscle:"Cames i glutis"},
+ {name:"Press de pit a terra",sets:"3 sèries · 12 repeticions",rest:45,desc:"Estirat boca amunt, empeny les manuelles cap al sostre i baixa lentament fins a prop del terra.",muscle:"Pit i tríceps"},
+ {name:"Curl de bíceps",sets:"3 sèries · 12 repeticions",rest:40,desc:"Dret i amb els colzes a prop del cos, puja les manuelles sense balancejar el tronc.",muscle:"Bíceps"},
+ {name:"Elevacions laterals",sets:"2 sèries · 12 repeticions",rest:40,desc:"Eleva els braços lateralment fins a l'alçada de les espatlles. Fes-ho amb poc pes i control.",muscle:"Espatlles"},
+ {name:"Pont de glutis",sets:"3 sèries · 12 repeticions",rest:45,desc:"Estirat boca amunt i amb els genolls flexionats, eleva la pelvis suaument i baixa amb control.",muscle:"Glutis i zona posterior"}
+];
+let completed=new Set(),seconds=45,interval=null;
+function startWorkout(){
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("done").classList.add("hidden");
+ document.getElementById("training").classList.remove("hidden");
+ document.getElementById("navHome").classList.remove("active");
+ document.getElementById("navTraining").classList.add("active");
+ renderExercises();
+}
+function renderExercises(){
+ document.getElementById("exerciseList").innerHTML=exercises.map((e,i)=>`
+ <div class="exercise">
+  <div class="exercise-top">
+   <h3>${i+1}. ${e.name}</h3>
+   <input type="checkbox" ${completed.has(i)?"checked":""} onchange="toggleExercise(${i},this.checked)">
+  </div>
+  <span class="pill">${e.muscle}</span>
+  <p><b>${e.sets}</b></p>
+  <p>${e.desc}</p>
+ </div>`).join("");
+ updateProgress();
+}
+function toggleExercise(i,checked){
+ if(checked)completed.add(i);else completed.delete(i);
+ updateProgress();
+}
+function updateProgress(){
+ let n=completed.size;
+ document.getElementById("counter").textContent=n+" de 5 exercicis completats";
+ document.getElementById("bar").style.width=(n/5*100)+"%";
+}
+function startTimer(){
+ clearInterval(interval);
+ interval=setInterval(()=>{
+  seconds--;
+  document.getElementById("clock").textContent="00:"+String(Math.max(0,seconds)).padStart(2,"0");
+  if(seconds<=0){clearInterval(interval);seconds=0;}
+ },1000);
+}
+function resetTimer(){
+ clearInterval(interval);seconds=45;
+ document.getElementById("clock").textContent="00:45";
+}
+function finishWorkout(){
+ clearInterval(interval);
+ let old=JSON.parse(localStorage.getItem("gymStats")||'{"sessions":0,"minutes":0}');
+ old.sessions++;old.minutes+=20;
+ localStorage.setItem("gymStats",JSON.stringify(old));
+ completed.clear();
+ document.getElementById("training").classList.add("hidden");
+ document.getElementById("done").classList.remove("hidden");
+ document.getElementById("navTraining").classList.remove("active");
+ loadStats();
+}
+function goHome(){
+ clearInterval(interval);
+ document.getElementById("training").classList.add("hidden");
+ document.getElementById("done").classList.add("hidden");
+ document.getElementById("home").classList.remove("hidden");
+ document.getElementById("navHome").classList.add("active");
+ document.getElementById("navTraining").classList.remove("active");
+}
+function loadStats(){
+ let s=JSON.parse(localStorage.getItem("gymStats")||'{"sessions":0,"minutes":0}');
+ document.getElementById("sessions").textContent=s.sessions;
+ document.getElementById("minutes").textContent=s.minutes;
+ document.getElementById("streak").textContent=s.sessions;
+}
+loadStats();
+</script>
+</body>
+</html>
