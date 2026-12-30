@@ -1,0 +1,20 @@
+
+{
+  "name": "EL MEU GYM",
+  "short_name": "EL MEU GYM",
+  "description": "El teu espai personal d'entrenament i benestar.",
+  "lang": "ca",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101b2b",
+  "theme_color": "#101b2b",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
