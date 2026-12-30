@@ -42,7 +42,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .setup strong{display:block;color:var(--lime);font-size:14px;margin-bottom:4px}
 .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin-top:12px}
 .calendar-day{padding:7px 2px;border-radius:8px;font-size:13px;color:var(--muted);background:#24354a}
-.calendar-day.has-session{background:var(--lime);color:#152130;font-weight:bold}
+.calendar-day.planned{border:1px solid var(--lime);color:var(--white)}.calendar-day.has-session{background:var(--lime);color:#152130;font-weight:bold}
 .calendar-day.today{outline:2px solid white}
 .calendar-label{grid-column:1/-1;text-align:center;font-weight:bold;margin:5px 0 8px}
 .history{margin-top:14px;font-size:14px;color:var(--muted)}
@@ -71,9 +71,9 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
   <h1>Bon dia, Edu! 💪</h1>
   <p class="muted">Cada entrenament suma. Avui avancem una mica més.</p>
   <div class="card">
-   <div class="tag">SESSIÓ DE PROVA</div>
-   <h2>Força i activació general</h2>
-   <p class="muted">Una primera mostra de l'entrenament guiat. Cada sèrie tindrà el seu moment i el seu descans.</p>
+   <div class="tag">PLA DE GENER 2027</div>
+   <h2>Un programa complet, setmana a setmana</h2>
+   <p class="muted">Comencem el divendres 8 de gener. Cinc sessions setmanals, amb força, mobilitat i progressió.</p>
    <div class="stats">
     <div class="stat"><strong>20'</strong><span class="small">Durada orientativa</span></div>
     <div class="stat"><strong>5</strong><span class="small">Exercicis</span></div>
@@ -91,7 +91,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
   </div>
   <div class="card">
    <h2>Calendari d’entrenaments</h2>
-   <p class="muted">Les sessions que completis quedaran registrades amb la seva data en aquest dispositiu.</p>
+   <p class="muted">Els dies marcats són sessions programades. Les sessions completades quedaran registrades en aquest dispositiu.</p>
    <div id="calendar" class="calendar"></div>
    <div id="sessionHistory" class="history"></div>
   </div>
@@ -153,13 +153,92 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
 </main>
 <footer>EL MEU GYM · Constància, força i benestar.</footer>
 <script>
-const exercises=[
- {name:"Esquat goblet amb manuella",sets:3,reps:10,rest:60,desc:"Amb els peus una mica més oberts que els malucs, baixa controladament fins on mantinguis el tronc estable. Puja empenyent el terra amb els peus.",setup:"Agafa una manuella de 5 kg amb totes dues mans i mantén-la vertical davant del pit, a prop del cos. No la deixis penjar amb els braços estirats.",muscle:"Cames i glutis"},
- {name:"Press de pit a terra",sets:3,reps:10,rest:60,desc:"Estirat boca amunt, empeny les manuelles cap al sostre i baixa-les controladament fins que els braços toquin suaument el terra.",setup:"Una manuella de 3 o 5 kg a cada mà. Colzes una mica separats del tronc, canells rectes i peus recolzats a terra.",muscle:"Pit i tríceps"},
- {name:"Curl de bíceps",sets:3,reps:10,rest:45,desc:"Flexiona els colzes i apropa les manuelles a les espatlles sense moure els colzes ni balancejar el tronc. Baixa lentament.",setup:"Comença amb una manuella de 3 kg a cada mà, braços al costat del cos i palmells mirant endavant. Si controles totes les repeticions, valorarem els 5 kg.",muscle:"Bíceps"},
- {name:"Elevacions laterals",sets:2,reps:12,rest:45,desc:"Eleva els braços cap als costats fins aproximadament l'alçada de les espatlles, sense encongir-les. Baixa lentament.",setup:"Comença sense pes o amb les manuelles de 3 kg només si pots fer el moviment sense balanceig. Colzes lleugerament flexionats i tronc quiet.",muscle:"Espatlles"},
- {name:"Pont de glutis",sets:3,reps:12,rest:45,desc:"Estirat boca amunt i amb els genolls flexionats, eleva la pelvis fins a alinear espatlles, malucs i genolls. Evita arquejar la zona lumbar.",setup:"Comença sense pes, braços recolzats a terra i peus a l’amplada dels malucs. Si és fàcil i no molesta l’esquena, afegirem càrrega progressivament.",muscle:"Glutis i zona posterior"}
-];
+const plans={
+ full:{name:"Cos sencer",items:[
+ {name:"Esquat goblet",sets:3,reps:12,rest:40,muscle:"Cames i glutis",desc:"Peus una mica més oberts que els malucs. Porta els malucs enrere, baixa fins on mantinguis el tronc estable i puja empenyent el terra.",setup:"Una manuella de 5 kg vertical davant del pit, subjectada amb totes dues mans."},
+ {name:"Press de pit a terra",sets:3,reps:10,rest:40,muscle:"Pit i tríceps",desc:"Estirat boca amunt, empeny les manuelles cap al sostre. Baixa fins que els braços toquin suaument el terra, sense rebotar.",setup:"Una manuella de 3 o 5 kg a cada mà. Canells rectes i colzes a uns 45 graus del tronc."},
+ {name:"Rem amb suport",sets:3,reps:10,rest:30,muscle:"Esquena",desc:"Amb una mà recolzada en una cadira estable, porta el colze cap al maluc. Completa les repeticions per cada costat.",setup:"Una manuella de 5 kg si controles el moviment. Tronc estable i esquena neutra."},
+ {name:"Press d'espatlles",sets:2,reps:10,rest:30,muscle:"Espatlles i tríceps",desc:"Des de l'alçada de les espatlles, empeny les manuelles amunt sense arquejar l'esquena. Baixa controladament.",setup:"Dues manuelles de 3 kg. Pots fer-ho assegut per estabilitzar el tronc."},
+ {name:"Pont de glutis",sets:3,reps:12,rest:30,muscle:"Glutis",desc:"Estirat boca amunt i amb els genolls flexionats, eleva la pelvis apretant els glutis. Baixa lentament.",setup:"Sense pes inicialment. No arquegis la zona lumbar al punt més alt."}
+ ]},
+ push:{name:"Pit, espatlles i tríceps",items:[
+ {name:"Press de pit a terra",sets:3,reps:10,rest:40,muscle:"Pit",desc:"Empeny les manuelles cap amunt i baixa lentament fins a tocar suaument el terra amb els braços.",setup:"Dues manuelles de 3–5 kg. Colzes a uns 45 graus del tronc."},
+ {name:"Press d'espatlles",sets:3,reps:10,rest:35,muscle:"Espatlles",desc:"Empeny les manuelles per sobre del cap, sense arquejar l'esquena ni bloquejar bruscament els colzes.",setup:"Dues manuelles de 3 kg. Assegut si et facilita mantenir el tronc estable."},
+ {name:"Obertures de pit a terra",sets:2,reps:12,rest:25,muscle:"Pit",desc:"Amb els braços sobre el pit i els colzes lleugerament flexionats, obre fins a prop del terra i torna a tancar.",setup:"Sense pes o amb 3 kg només si el recorregut és còmode i controlat."},
+ {name:"Elevacions laterals",sets:2,reps:12,rest:25,muscle:"Espatlla lateral",desc:"Eleva els braços cap als costats fins a l'alçada de les espatlles. Baixa a poc a poc sense balancejar el tronc.",setup:"Comença sense pes; prova 3 kg només si pots fer-ho netament."},
+ {name:"Extensió de tríceps estirat",sets:3,reps:10,rest:30,muscle:"Tríceps",desc:"Amb els braços apuntant al sostre, flexiona els colzes portant les manuelles cap als costats del cap. Estén-los sense moure els braços.",setup:"Dues manuelles de 3 kg. Mantén els colzes orientats cap amunt."}
+ ]},
+ legs:{name:"Cames i glutis",items:[
+ {name:"Esquat goblet",sets:3,reps:12,rest:40,muscle:"Quàdriceps i glutis",desc:"Baixa amb control portant els malucs enrere i mantenint els peus ben recolzats. Puja sense rebotar.",setup:"Una manuella de 5 kg davant del pit."},
+ {name:"Gambada enrere",sets:2,reps:8,rest:35,muscle:"Cames i glutis",desc:"Fes un pas enrere, flexiona les dues cames fins al recorregut còmode i torna al centre. Alterna.",setup:"Primer sense pes. Agafa't a un suport si cal. Si molesta, omet-la."},
+ {name:"Pont de glutis",sets:3,reps:15,rest:30,muscle:"Glutis",desc:"Eleva la pelvis apretant els glutis, fes una pausa breu a dalt i baixa lentament.",setup:"Sense pes inicialment. No compensis arquejant la zona lumbar."},
+ {name:"Pes mort romanès curt",sets:2,reps:10,rest:35,muscle:"Glutis i isquiotibials",desc:"Genolls una mica flexionats, porta els malucs enrere i baixa les manuelles només fins on mantinguis l'esquena neutra.",setup:"Dues manuelles de 3 kg. Si notes molèstia lumbar, substitueix-lo per pont de glutis."},
+ {name:"Elevacions de talons",sets:2,reps:15,rest:20,muscle:"Bessons",desc:"Puja sobre les puntes dels peus, mantén un instant i baixa lentament.",setup:"Sense pes o amb suport lleuger de la cadira."}
+ ]},
+ pull:{name:"Esquena i bíceps",items:[
+ {name:"Rem amb suport",sets:3,reps:10,rest:35,muscle:"Esquena",desc:"Amb una mà recolzada a la cadira, porta el colze cap al maluc i baixa lentament. Fes cada costat.",setup:"Una manuella de 5 kg si és còmode. Esquena neutra, sense girar el tronc."},
+ {name:"Rem amb colzes oberts",sets:2,reps:12,rest:30,muscle:"Esquena alta",desc:"Inclina lleugerament el tronc només si el pots mantenir estable. Obre els colzes i apropa suaument els omòplats.",setup:"Dues manuelles de 3 kg. Si la posició inclinada molesta, omet aquest exercici."},
+ {name:"Curl de bíceps",sets:3,reps:10,rest:25,muscle:"Bíceps",desc:"Flexiona els colzes sense avançar-los ni balancejar el cos. Baixa lentament.",setup:"Dues manuelles de 3 kg; prova 5 kg només si mantens la tècnica."},
+ {name:"Curl martell",sets:2,reps:10,rest:25,muscle:"Bíceps i braquial",desc:"Flexiona els colzes mantenint els palmells mirant-se. Evita moure les espatlles.",setup:"Dues manuelles de 3 kg, braços al costat del cos."},
+ {name:"Curl amb supinació",sets:2,reps:10,rest:25,muscle:"Bíceps",desc:"Comença amb els palmells mirant-se i gira'ls cap amunt mentre flexiones els colzes.",setup:"Dues manuelles de 3 kg. Colzes a prop del tronc."}
+ ]},
+ mobility:{name:"Mobilitat i cardio suau",items:[
+ {name:"Marxa activa al lloc",sets:3,reps:45,rest:20,muscle:"Cardio suau",desc:"Marxa sense saltar, mou els braços i mantén un ritme que et permeti parlar.",setup:"Sense material. Redueix el ritme si et falta l'aire."},
+ {name:"Gat-vaca suau",sets:2,reps:8,rest:20,muscle:"Mobilitat de columna",desc:"A quatre grapes, arrodoneix suaument l'esquena i torna a una posició neutra. No forcis l'extensió.",setup:"Moviment petit i còmode, sense buscar amplitud màxima."},
+ {name:"Mobilitat d'espatlles",sets:2,reps:10,rest:15,muscle:"Espatlles",desc:"Fes cercles lents amb les espatlles i moviments controlats dels braços.",setup:"Sense pes. Respira amb normalitat."},
+ {name:"Mobilitat de maluc",sets:2,reps:8,rest:20,muscle:"Malucs",desc:"De peu i amb suport si cal, porta un genoll endavant i torna. Alterna sense inclinar el tronc.",setup:"Moviment còmode, sense provocar dolor."},
+ {name:"Estirament suau de glutis",sets:2,reps:20,rest:15,muscle:"Glutis",desc:"Estirat boca amunt, porta un genoll cap al pit fins a notar tensió suau. Canvia de costat.",setup:"Mantén 20 segons per costat; no forcis ni provoquis dolor irradiat."}
+ ]}
+};
+const schedule={"2027-01-08":"full","2027-01-11":"push","2027-01-12":"legs","2027-01-13":"pull","2027-01-14":"mobility","2027-01-15":"full","2027-01-18":"push","2027-01-19":"legs","2027-01-20":"pull","2027-01-21":"mobility","2027-01-22":"full","2027-01-25":"push","2027-01-26":"legs","2027-01-27":"pull","2027-01-28":"mobility","2027-01-29":"full"};
+let activePlan=null,exercises=[],exerciseIndex=0,setNumber=1,completedSets=0,seconds=0,interval=null,startedAt=0,finished=false;
+const totalSets=()=>exercises.reduce((n,e)=>n+e.sets,0);
+const keyDate=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function startWorkout(){
+ clearInterval(interval);finished=false;completedSets=0;exerciseIndex=0;setNumber=1;
+ let key=schedule[keyDate(new Date())];
+ if(!key){let d=new Date();for(let i=0;i<60&&!key;i++){d.setDate(d.getDate()+1);key=schedule[keyDate(d)];}}
+ activePlan=plans[key||"full"];exercises=activePlan.items;startedAt=Date.now();
+ document.getElementById("home").classList.add("hidden");document.getElementById("done").classList.add("hidden");document.getElementById("training").classList.remove("hidden");
+ document.getElementById("navHome").classList.remove("active");document.getElementById("navTraining").classList.add("active");
+ document.querySelector("#training h1").textContent=activePlan.name;showExercise();
+}
+function showExercise(){
+ const e=exercises[exerciseIndex];document.getElementById("exerciseCounter").textContent="Exercici "+(exerciseIndex+1)+" de "+exercises.length;
+ document.getElementById("muscle").textContent=e.muscle.toUpperCase();document.getElementById("exerciseName").textContent=e.name;
+ document.getElementById("dose").textContent=e.sets+" sèries · "+e.reps+(activePlan.name==="Mobilitat i cardio suau"?" segons/repeticions":" repeticions");
+ document.getElementById("restInfo").textContent="Descans: "+e.rest+" segons";document.getElementById("description").textContent=e.desc;document.getElementById("setupText").textContent=e.setup;
+ document.getElementById("seriesTitle").textContent="Sèrie "+setNumber+" de "+e.sets;document.getElementById("seriesPrompt").textContent=activePlan.name==="Mobilitat i cardio suau"?"Completa el temps o les repeticions indicades. Quan acabis, marca la sèrie.":"Fes "+e.reps+" repeticions amb control. Quan acabis, marca la sèrie.";
+ document.getElementById("seriesIndicator").innerHTML=Array.from({length:e.sets},(_,i)=>'<div class="series-dot '+(i+1<setNumber?"done":i+1===setNumber?"current":"")+'">'+(i+1<setNumber?"✓":"Sèrie "+(i+1))+"</div>").join("");
+ document.getElementById("readyPanel").classList.remove("hidden");document.getElementById("restPanel").classList.add("hidden");document.getElementById("exerciseDone").classList.add("hidden");
+ document.getElementById("bar").style.width=(completedSets/totalSets()*100)+"%";document.getElementById("overallProgress").textContent=completedSets+" de "+totalSets()+" sèries completades";
+}
+function completeSet(){const e=exercises[exerciseIndex];completedSets++;document.getElementById("bar").style.width=(completedSets/totalSets()*100)+"%";document.getElementById("overallProgress").textContent=completedSets+" de "+totalSets()+" sèries completades";document.getElementById("readyPanel").classList.add("hidden");if(setNumber<e.sets)startRest(e.rest,"Descansa. Després faràs la sèrie "+(setNumber+1)+".");else document.getElementById("exerciseDone").classList.remove("hidden")}
+function startRest(n,msg){clearInterval(interval);seconds=n;document.getElementById("restPanel").classList.remove("hidden");document.getElementById("restMessage").textContent=msg;updateClock();interval=setInterval(()=>{seconds--;updateClock();if(seconds<=0){clearInterval(interval);interval=null;restFinished()}},1000)}
+function updateClock(){document.getElementById("clock").textContent="00:"+String(Math.max(0,seconds)).padStart(2,"0")}
+function restFinished(){document.getElementById("restPanel").classList.add("hidden");setNumber++;showExercise()}
+function skipRest(){clearInterval(interval);interval=null;restFinished()}
+function nextExercise(){if(exerciseIndex<exercises.length-1){exerciseIndex++;setNumber=1;showExercise()}else finishWorkout()}
+function finishWorkout(){
+ clearInterval(interval);interval=null;if(finished)return;
+ if(completedSets<totalSets()&&!confirm("Encara queden sèries pendents. Vols acabar i registrar només la feina completada?"))return;
+ if(!completedSets){alert("No has completat cap sèrie. La sessió no es registrarà.");goHome();return}
+ finished=true;const mins=Math.max(1,Math.round((Date.now()-startedAt)/60000));let s=JSON.parse(localStorage.getItem("gymStats")||'{"sessions":0,"minutes":0}');s.sessions++;s.minutes+=mins;localStorage.setItem("gymStats",JSON.stringify(s));
+ const hist=JSON.parse(localStorage.getItem("gymHistory")||"[]");hist.push({date:keyDate(new Date()),name:activePlan.name,sets:completedSets,minutes:mins});localStorage.setItem("gymHistory",JSON.stringify(hist));
+ document.querySelector("#done h1").textContent="Molt bona feina!";document.querySelector("#done p").textContent="Has completat "+completedSets+" sèries en "+mins+" minuts.";
+ document.getElementById("training").classList.add("hidden");document.getElementById("done").classList.remove("hidden");document.getElementById("navTraining").classList.remove("active");loadStats();
+}
+function goHome(){clearInterval(interval);interval=null;document.getElementById("training").classList.add("hidden");document.getElementById("done").classList.add("hidden");document.getElementById("home").classList.remove("hidden");document.getElementById("navHome").classList.add("active");document.getElementById("navTraining").classList.remove("active")}
+function loadStats(){const s=JSON.parse(localStorage.getItem("gymStats")||'{"sessions":0,"minutes":0}');document.getElementById("sessions").textContent=s.sessions;document.getElementById("minutes").textContent=s.minutes;document.getElementById("streak").textContent=s.sessions;renderCalendar()}
+function renderCalendar(){
+ const el=document.getElementById("calendar");if(!el)return;const first=new Date(2027,0,1),offset=(first.getDay()+6)%7,days=31;
+ const hist=JSON.parse(localStorage.getItem("gymHistory")||"[]"),dates=new Set(hist.map(x=>x.date)),names=["Dl","Dt","Dc","Dj","Dv","Ds","Dg"];
+ let out='<div class="calendar-label">Gener 2027 · Pla d’entrenament</div>'+names.map(n=>'<div class="calendar-day">'+n+"</div>").join("");
+ for(let i=0;i<offset;i++)out+="<div></div>";
+ for(let d=1;d<=days;d++){const k="2027-01-"+String(d).padStart(2,"0"),planned=!!schedule[k],done=dates.has(k);out+='<div class="calendar-day'+(planned?" planned":"")+(done?" has-session":"")+'">'+d+"</div>"}
+ el.innerHTML=out;const recent=hist.slice(-8).reverse();document.getElementById("sessionHistory").innerHTML=recent.length?recent.map(x=>'<div class="history-row">'+new Date(x.date+"T12:00:00").toLocaleDateString("ca-ES",{weekday:"short",day:"numeric",month:"short"})+" · "+x.name+" · "+x.sets+" sèries</div>").join(""):"Encara no hi ha sessions registrades.";
+}
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));loadStats();
 let exerciseIndex=0,setNumber=1,completedSets=0,seconds=45,interval=null;
 const totalSets=exercises.reduce((sum,e)=>sum+e.sets,0);
 function startWorkout(){
