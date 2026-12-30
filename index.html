@@ -95,6 +95,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
    <div id="calendar" class="calendar"></div>
    <div id="sessionHistory" class="history"></div>
   </div>
+  <div id="reminderArea"></div>
   <div class="card">
    <div class="tag">CONSELL DEL TEU ENTRENADOR</div>
    <p>No busquem fer-ho perfecte. Busquem constància, bona tècnica i progressar al nostre ritme. Si un moviment et provoca dolor, atura't i adapta'l.</p>
@@ -229,7 +230,35 @@ function finishWorkout(){
  document.getElementById("training").classList.add("hidden");document.getElementById("done").classList.remove("hidden");document.getElementById("navTraining").classList.remove("active");loadStats();
 }
 function goHome(){clearInterval(interval);interval=null;document.getElementById("training").classList.add("hidden");document.getElementById("done").classList.add("hidden");document.getElementById("home").classList.remove("hidden");document.getElementById("navHome").classList.add("active");document.getElementById("navTraining").classList.remove("active")}
-function loadStats(){const s=JSON.parse(localStorage.getItem("gymStats")||'{"sessions":0,"minutes":0}');document.getElementById("sessions").textContent=s.sessions;document.getElementById("minutes").textContent=s.minutes;document.getElementById("streak").textContent=s.sessions;renderCalendar()}
+function loadStats(){
+ const s=JSON.parse(localStorage.getItem("gymStats")||'{"sessions":0,"minutes":0}');
+ document.getElementById("sessions").textContent=s.sessions;
+ document.getElementById("minutes").textContent=s.minutes;
+ document.getElementById("streak").textContent=s.sessions;
+ renderCalendar();renderReminders();
+}
+function renderReminders(){
+ const area=document.getElementById("reminderArea");if(!area)return;
+ const today=keyDate(new Date());
+ const reviews=JSON.parse(localStorage.getItem("gymWeeklyReviews")||"{}");
+ const monthDone=localStorage.getItem("gymMonthlyReview2027")==="done";
+ let html="";
+ if(today>="2027-01-31"&&!monthDone){
+  html='<div class="card"><div class="tag">REVISIÓ MENSUAL · GENER</div><h2>Tanquem el mes i valorem el progrés</h2><p>Ves a la conversa <strong>Valoració i Seguiment</strong> i explica’m com t’has trobat aquest mes: força, resistència, energia, motivació i possibles molèsties.</p><p>També toca pesar-te i mesurar el perímetre abdominal (a l’altura del melic) i el pit. Compararem les dades amb les inicials i ajustarem el pla de febrer.</p><button class="primary" onclick="markMonthlyReview()">JA HE FET LA VALORACIÓ MENSUAL ✓</button></div>';
+ }else{
+  const periods=[["2027-01-08","2027-01-10","Primera setmana"],["2027-01-11","2027-01-17","Setmana del 11 al 17"],["2027-01-18","2027-01-24","Setmana del 18 al 24"],["2027-01-25","2027-01-31","Setmana del 25 al 31"]];
+  const p=periods.find(x=>today>=x[1]&&!reviews[x[0]]);
+  if(p){
+   html='<div class="card"><div class="tag">VALORACIÓ SETMANAL</div><h2>Com ha anat aquesta setmana?</h2><p>Ves a la conversa <strong>Valoració i Seguiment</strong> i explica’m com t’has trobat físicament, com has anat d’energia i motivació, quins entrenaments has pogut fer i si algun exercici t’ha costat o t’ha provocat molèsties.</p><p>També m’hi pots explicar si la feina, el cansament o qualsevol altra circumstància t’ha impedit entrenar. Revisarem el que calgui i canviarem els exercicis que no et vagin bé, perquè no hagis d’esperar a final de mes.</p><button class="primary" onclick="markWeeklyReview(\''+p[0]+'\')">JA HE FET LA VALORACIÓ SETMANAL ✓</button></div>';
+  }
+ }
+ area.innerHTML=html;
+}
+function markWeeklyReview(key){
+ const r=JSON.parse(localStorage.getItem("gymWeeklyReviews")||"{}");
+ r[key]=true;localStorage.setItem("gymWeeklyReviews",JSON.stringify(r));renderReminders();
+}
+function markMonthlyReview(){localStorage.setItem("gymMonthlyReview2027","done");renderReminders();}
 function renderCalendar(){
  const el=document.getElementById("calendar");if(!el)return;const first=new Date(2027,0,1),offset=(first.getDay()+6)%7,days=31;
  const hist=JSON.parse(localStorage.getItem("gymHistory")||"[]"),dates=new Set(hist.map(x=>x.date)),names=["Dl","Dt","Dc","Dj","Dv","Ds","Dg"];
@@ -239,111 +268,6 @@ function renderCalendar(){
  el.innerHTML=out;const recent=hist.slice(-8).reverse();document.getElementById("sessionHistory").innerHTML=recent.length?recent.map(x=>'<div class="history-row">'+new Date(x.date+"T12:00:00").toLocaleDateString("ca-ES",{weekday:"short",day:"numeric",month:"short"})+" · "+x.name+" · "+x.sets+" sèries</div>").join(""):"Encara no hi ha sessions registrades.";
 }
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));loadStats();
-let exerciseIndex=0,setNumber=1,completedSets=0,seconds=45,interval=null;
-const totalSets=exercises.reduce((sum,e)=>sum+e.sets,0);
-function startWorkout(){
- clearInterval(interval);exerciseIndex=0;setNumber=1;completedSets=0;
- document.getElementById("home").classList.add("hidden");
- document.getElementById("done").classList.add("hidden");
- document.getElementById("training").classList.remove("hidden");
- document.getElementById("navHome").classList.remove("active");
- document.getElementById("navTraining").classList.add("active");
- showExercise();
-}
-function showExercise(){
- const e=exercises[exerciseIndex];
- document.getElementById("exerciseCounter").textContent="Exercici "+(exerciseIndex+1)+" de "+exercises.length;
- document.getElementById("muscle").textContent=e.muscle.toUpperCase();
- document.getElementById("exerciseName").textContent=e.name;
- document.getElementById("dose").textContent=e.sets+" sèries · "+e.reps+" repeticions";
- document.getElementById("restInfo").textContent="Descans: "+e.rest+" segons";
- document.getElementById("description").textContent=e.desc;
- document.getElementById("setupText").textContent=e.setup||"Segueix la posició indicada i prioritza el control del moviment.";
- document.getElementById("seriesTitle").textContent="Sèrie "+setNumber+" de "+e.sets;
- document.getElementById("seriesPrompt").textContent="Fes "+e.reps+" repeticions amb control. Quan acabis, marca la sèrie.";
- document.getElementById("seriesIndicator").innerHTML=Array.from({length:e.sets},(_,i)=>'<div class="series-dot '+(i+1<setNumber?'done':i+1===setNumber?'current':'')+'">'+(i+1<setNumber?'✓':'Sèrie '+(i+1))+'</div>').join("");
- document.getElementById("readyPanel").classList.remove("hidden");
- document.getElementById("restPanel").classList.add("hidden");
- document.getElementById("exerciseDone").classList.add("hidden");
- document.getElementById("bar").style.width=(completedSets/totalSets*100)+"%";
- document.getElementById("overallProgress").textContent=completedSets+" de "+totalSets+" sèries completades";
-}
-function completeSet(){
- const e=exercises[exerciseIndex];completedSets++;
- document.getElementById("bar").style.width=(completedSets/totalSets*100)+"%";
- document.getElementById("overallProgress").textContent=completedSets+" de "+totalSets+" sèries completades";
- document.getElementById("readyPanel").classList.add("hidden");
- if(setNumber<e.sets){startRest(e.rest,"Descans entre sèries. Després faràs la sèrie "+(setNumber+1)+".");}
- else{document.getElementById("exerciseDone").classList.remove("hidden");}
-}
-function startRest(duration,message){
- clearInterval(interval);seconds=duration;
- document.getElementById("restPanel").classList.remove("hidden");
- document.getElementById("restMessage").textContent=message;
- updateClock();
- interval=setInterval(()=>{seconds--;updateClock();if(seconds<=0){clearInterval(interval);interval=null;restFinished();}},1000);
-}
-function updateClock(){document.getElementById("clock").textContent="00:"+String(Math.max(0,seconds)).padStart(2,"0");}
-function restFinished(){
- document.getElementById("restPanel").classList.add("hidden");
- setNumber++;
- showExercise();
-}
-function skipRest(){clearInterval(interval);interval=null;restFinished();}
-function nextExercise(){
- if(exerciseIndex<exercises.length-1){exerciseIndex++;setNumber=1;showExercise();}
- else{finishWorkout();}
-}
-function finishWorkout(){
- clearInterval(interval);interval=null;
- let old=JSON.parse(localStorage.getItem("gymStats")||'{"sessions":0,"minutes":0}');
- old.sessions++;old.minutes+=20;
- localStorage.setItem("gymStats",JSON.stringify(old));
- const history=JSON.parse(localStorage.getItem("gymHistory")||"[]");
- const today=new Date();
- history.push({date:today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0"),name:"Força i activació general",sets:completedSets});
- localStorage.setItem("gymHistory",JSON.stringify(history));
- document.getElementById("training").classList.add("hidden");
- document.getElementById("done").classList.remove("hidden");
- document.getElementById("navTraining").classList.remove("active");
- loadStats();
-}
-function goHome(){
- clearInterval(interval);interval=null;
- document.getElementById("training").classList.add("hidden");
- document.getElementById("done").classList.add("hidden");
- document.getElementById("home").classList.remove("hidden");
- document.getElementById("navHome").classList.add("active");
- document.getElementById("navTraining").classList.remove("active");
-}
-function loadStats(){
- let s=JSON.parse(localStorage.getItem("gymStats")||'{"sessions":0,"minutes":0}');
- document.getElementById("sessions").textContent=s.sessions;
- document.getElementById("minutes").textContent=s.minutes;
- document.getElementById("streak").textContent=s.sessions;
- renderCalendar();
-}
-function renderCalendar(){
- const el=document.getElementById("calendar");if(!el)return;
- const now=new Date(),year=now.getFullYear(),month=now.getMonth();
- const first=new Date(year,month,1),days=new Date(year,month+1,0).getDate();
- const offset=(first.getDay()+6)%7;
- const history=JSON.parse(localStorage.getItem("gymHistory")||"[]");
- const dates=new Set(history.map(x=>x.date));
- const names=["Dl","Dt","Dc","Dj","Dv","Ds","Dg"];
- let html="<div class=\"calendar-label\">"+now.toLocaleDateString("ca-ES",{month:"long",year:"numeric"})+"</div>"+names.map(n=>"<div class=\"calendar-day\">"+n+"</div>").join("");
- for(let i=0;i<offset;i++)html+="<div></div>";
- for(let d=1;d<=days;d++){
-  const key=year+"-"+String(month+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
-  const cls=(dates.has(key)?" has-session":"")+(d===now.getDate()?" today":"");
-  html+="<div class=\"calendar-day"+cls+"\">"+d+"</div>";
- }
- el.innerHTML=html;
- const recent=history.slice(-8).reverse();
- document.getElementById("sessionHistory").innerHTML=recent.length?recent.map(x=>"<div class=\"history-row\">"+new Date(x.date+"T12:00:00").toLocaleDateString("ca-ES",{weekday:"short",day:"numeric",month:"short",year:"numeric"})+" · "+x.name+"</div>").join(""):"Encara no hi ha sessions registrades.";
-}
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
-loadStats();
 </script>
 </body>
 </html>
