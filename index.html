@@ -38,6 +38,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .timer{text-align:center;padding:20px}
 .timer strong{font-size:54px;line-height:1.2;display:block;margin:10px}
 .timer-note{font-size:15px;color:var(--muted)}
+.setup{background:#24354a;border-radius:12px;padding:13px;margin:12px 0;color:var(--white)}
+.setup strong{display:block;color:var(--lime);font-size:14px;margin-bottom:4px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin-top:12px}
+.calendar-day{padding:7px 2px;border-radius:8px;font-size:13px;color:var(--muted);background:#24354a}
+.calendar-day.has-session{background:var(--lime);color:#152130;font-weight:bold}
+.calendar-day.today{outline:2px solid white}
+.calendar-label{grid-column:1/-1;text-align:center;font-weight:bold;margin:5px 0 8px}
+.history{margin-top:14px;font-size:14px;color:var(--muted)}
+.history-row{padding:9px 0;border-top:1px solid var(--line)}
 .step-count{font-size:15px;color:var(--muted)}
 .instruction{font-size:16px;color:var(--muted)}
 .series-indicator{display:flex;gap:8px;margin:15px 0}
@@ -81,6 +90,12 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
    </div>
   </div>
   <div class="card">
+   <h2>Calendari d’entrenaments</h2>
+   <p class="muted">Les sessions que completis quedaran registrades amb la seva data en aquest dispositiu.</p>
+   <div id="calendar" class="calendar"></div>
+   <div id="sessionHistory" class="history"></div>
+  </div>
+  <div class="card">
    <div class="tag">CONSELL DEL TEU ENTRENADOR</div>
    <p>No busquem fer-ho perfecte. Busquem constància, bona tècnica i progressar al nostre ritme. Si un moviment et provoca dolor, atura't i adapta'l.</p>
   </div>
@@ -97,6 +112,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
    <h2 id="exerciseName">Esquat a cadira</h2>
    <div class="exercise-meta"><span class="pill" id="dose">3 sèries · 12 repeticions</span><span class="pill" id="restInfo">Descans: 45 segons</span></div>
    <p class="instruction" id="description"></p>
+   <div class="setup"><strong>POSICIÓ I MATERIAL</strong><span id="setupText"></span></div>
    <div class="series-indicator" id="seriesIndicator"></div>
    <div id="readyPanel">
     <h3 id="seriesTitle">Sèrie 1 de 3</h3>
@@ -138,11 +154,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:20px}
 <footer>EL MEU GYM · Constància, força i benestar.</footer>
 <script>
 const exercises=[
- {name:"Esquat a cadira",sets:3,reps:12,rest:45,desc:"Seu i aixeca't de la cadira amb control. Mantén els peus ben recolzats i el tronc estable.",muscle:"Cames i glutis"},
- {name:"Press de pit a terra",sets:3,reps:12,rest:45,desc:"Estirat boca amunt, empeny les manuelles cap al sostre i baixa lentament fins a prop del terra.",muscle:"Pit i tríceps"},
- {name:"Curl de bíceps",sets:3,reps:12,rest:40,desc:"Dret i amb els colzes a prop del cos, puja les manuelles sense balancejar el tronc.",muscle:"Bíceps"},
- {name:"Elevacions laterals",sets:2,reps:12,rest:40,desc:"Eleva els braços lateralment fins a l'alçada de les espatlles. Fes-ho amb poc pes i control.",muscle:"Espatlles"},
- {name:"Pont de glutis",sets:3,reps:12,rest:45,desc:"Estirat boca amunt i amb els genolls flexionats, eleva la pelvis suaument i baixa amb control.",muscle:"Glutis i zona posterior"}
+ {name:"Esquat goblet amb manuella",sets:3,reps:10,rest:60,desc:"Amb els peus una mica més oberts que els malucs, baixa controladament fins on mantinguis el tronc estable. Puja empenyent el terra amb els peus.",setup:"Agafa una manuella de 5 kg amb totes dues mans i mantén-la vertical davant del pit, a prop del cos. No la deixis penjar amb els braços estirats.",muscle:"Cames i glutis"},
+ {name:"Press de pit a terra",sets:3,reps:10,rest:60,desc:"Estirat boca amunt, empeny les manuelles cap al sostre i baixa-les controladament fins que els braços toquin suaument el terra.",setup:"Una manuella de 3 o 5 kg a cada mà. Colzes una mica separats del tronc, canells rectes i peus recolzats a terra.",muscle:"Pit i tríceps"},
+ {name:"Curl de bíceps",sets:3,reps:10,rest:45,desc:"Flexiona els colzes i apropa les manuelles a les espatlles sense moure els colzes ni balancejar el tronc. Baixa lentament.",setup:"Comença amb una manuella de 3 kg a cada mà, braços al costat del cos i palmells mirant endavant. Si controles totes les repeticions, valorarem els 5 kg.",muscle:"Bíceps"},
+ {name:"Elevacions laterals",sets:2,reps:12,rest:45,desc:"Eleva els braços cap als costats fins aproximadament l'alçada de les espatlles, sense encongir-les. Baixa lentament.",setup:"Comença sense pes o amb les manuelles de 3 kg només si pots fer el moviment sense balanceig. Colzes lleugerament flexionats i tronc quiet.",muscle:"Espatlles"},
+ {name:"Pont de glutis",sets:3,reps:12,rest:45,desc:"Estirat boca amunt i amb els genolls flexionats, eleva la pelvis fins a alinear espatlles, malucs i genolls. Evita arquejar la zona lumbar.",setup:"Comença sense pes, braços recolzats a terra i peus a l’amplada dels malucs. Si és fàcil i no molesta l’esquena, afegirem càrrega progressivament.",muscle:"Glutis i zona posterior"}
 ];
 let exerciseIndex=0,setNumber=1,completedSets=0,seconds=45,interval=null;
 const totalSets=exercises.reduce((sum,e)=>sum+e.sets,0);
@@ -163,6 +179,7 @@ function showExercise(){
  document.getElementById("dose").textContent=e.sets+" sèries · "+e.reps+" repeticions";
  document.getElementById("restInfo").textContent="Descans: "+e.rest+" segons";
  document.getElementById("description").textContent=e.desc;
+ document.getElementById("setupText").textContent=e.setup||"Segueix la posició indicada i prioritza el control del moviment.";
  document.getElementById("seriesTitle").textContent="Sèrie "+setNumber+" de "+e.sets;
  document.getElementById("seriesPrompt").textContent="Fes "+e.reps+" repeticions amb control. Quan acabis, marca la sèrie.";
  document.getElementById("seriesIndicator").innerHTML=Array.from({length:e.sets},(_,i)=>'<div class="series-dot '+(i+1<setNumber?'done':i+1===setNumber?'current':'')+'">'+(i+1<setNumber?'✓':'Sèrie '+(i+1))+'</div>').join("");
@@ -203,6 +220,10 @@ function finishWorkout(){
  let old=JSON.parse(localStorage.getItem("gymStats")||'{"sessions":0,"minutes":0}');
  old.sessions++;old.minutes+=20;
  localStorage.setItem("gymStats",JSON.stringify(old));
+ const history=JSON.parse(localStorage.getItem("gymHistory")||"[]");
+ const today=new Date();
+ history.push({date:today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0"),name:"Força i activació general",sets:completedSets});
+ localStorage.setItem("gymHistory",JSON.stringify(history));
  document.getElementById("training").classList.add("hidden");
  document.getElementById("done").classList.remove("hidden");
  document.getElementById("navTraining").classList.remove("active");
@@ -221,6 +242,26 @@ function loadStats(){
  document.getElementById("sessions").textContent=s.sessions;
  document.getElementById("minutes").textContent=s.minutes;
  document.getElementById("streak").textContent=s.sessions;
+ renderCalendar();
+}
+function renderCalendar(){
+ const el=document.getElementById("calendar");if(!el)return;
+ const now=new Date(),year=now.getFullYear(),month=now.getMonth();
+ const first=new Date(year,month,1),days=new Date(year,month+1,0).getDate();
+ const offset=(first.getDay()+6)%7;
+ const history=JSON.parse(localStorage.getItem("gymHistory")||"[]");
+ const dates=new Set(history.map(x=>x.date));
+ const names=["Dl","Dt","Dc","Dj","Dv","Ds","Dg"];
+ let html="<div class=\"calendar-label\">"+now.toLocaleDateString("ca-ES",{month:"long",year:"numeric"})+"</div>"+names.map(n=>"<div class=\"calendar-day\">"+n+"</div>").join("");
+ for(let i=0;i<offset;i++)html+="<div></div>";
+ for(let d=1;d<=days;d++){
+  const key=year+"-"+String(month+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+  const cls=(dates.has(key)?" has-session":"")+(d===now.getDate()?" today":"");
+  html+="<div class=\"calendar-day"+cls+"\">"+d+"</div>";
+ }
+ el.innerHTML=html;
+ const recent=history.slice(-8).reverse();
+ document.getElementById("sessionHistory").innerHTML=recent.length?recent.map(x=>"<div class=\"history-row\">"+new Date(x.date+"T12:00:00").toLocaleDateString("ca-ES",{weekday:"short",day:"numeric",month:"short",year:"numeric"})+" · "+x.name+"</div>").join(""):"Encara no hi ha sessions registrades.";
 }
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 loadStats();
